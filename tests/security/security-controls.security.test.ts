@@ -81,7 +81,13 @@ describe('Security controls verification suite', () => {
       .setExpirationTime(Math.floor(Date.now() / 1000) - 30)
       .sign(new TextEncoder().encode(env.JWT_ACCESS_SECRET));
 
-    for (const token of [validRefresh.token, wrongIssuerJwt, wrongAudienceJwt, expiredJwt, 'bad.jwt.sig']) {
+    for (const token of [
+      validRefresh.token,
+      wrongIssuerJwt,
+      wrongAudienceJwt,
+      expiredJwt,
+      'bad.jwt.sig',
+    ]) {
       const res = await app.request('/api/v1/users/me', {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -150,12 +156,18 @@ describe('Security controls verification suite', () => {
     });
 
     expect(
-      (await rbacApp.request('/admin-only', { headers: { Authorization: `Bearer ${userJwt.token}` } }))
-        .status,
+      (
+        await rbacApp.request('/admin-only', {
+          headers: { Authorization: `Bearer ${userJwt.token}` },
+        })
+      ).status,
     ).toBe(403);
     expect(
-      (await rbacApp.request('/admin-only', { headers: { Authorization: `Bearer ${adminJwt.token}` } }))
-        .status,
+      (
+        await rbacApp.request('/admin-only', {
+          headers: { Authorization: `Bearer ${adminJwt.token}` },
+        })
+      ).status,
     ).toBe(200);
   });
 

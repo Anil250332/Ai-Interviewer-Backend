@@ -1,10 +1,6 @@
 import { Types } from 'mongoose';
 import type { PaginatedResult } from '../../core/types/common.types.js';
-import {
-  buildCursorPageMeta,
-  decodeCursor,
-  normalizePageLimit,
-} from '../../utils/pagination.js';
+import { buildCursorPageMeta, decodeCursor, normalizePageLimit } from '../../utils/pagination.js';
 import { SessionModel, type ISessionDocument } from './session.model.js';
 import type {
   ClaimRotationInput,

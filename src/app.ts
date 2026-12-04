@@ -98,15 +98,9 @@ export function createApp(options?: CreateAppOptions) {
   // 1. Request ID, client IP extraction, and structured access logging
   app.use('*', requestContextAndLoggerMiddleware());
 
-  // 2. Security headers (strict API CSP everywhere except interactive Scalar docs)
-  const apiHeaders = apiSecurityHeadersMiddleware();
-  const docsHeaders = docsSecurityHeadersMiddleware();
-  app.use('*', async (c, next) => {
-    if (c.req.path === '/docs') {
-      return docsHeaders(c, next);
-    }
-    return apiHeaders(c, next);
-  });
+  // 2. Security headers (strict API CSP everywhere; Scalar docs CSP only on /docs)
+  app.use('*', apiSecurityHeadersMiddleware());
+  app.use('/docs', docsSecurityHeadersMiddleware());
 
   // 3. CORS allowlist
   app.use(`${API_PREFIX}/*`, corsMiddleware());

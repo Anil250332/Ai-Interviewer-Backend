@@ -11,9 +11,7 @@ export default defineConfig(
   {
     languageOptions: {
       parserOptions: {
-        projectService: {
-          allowDefaultProject: ['eslint.config.js', 'vitest.config.ts'],
-        },
+        project: './tsconfig.typecheck.json',
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -33,10 +31,13 @@ export default defineConfig(
     },
   },
   {
-    files: ['tests/**/*.ts', 'scripts/**/*.ts', 'eslint.config.js', 'vitest.config.ts'],
+    files: ['**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    files: ['tests/**/*.ts', 'scripts/**/*.ts', 'vitest.config.ts'],
     rules: {
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/require-await': 'off',
     },
   },
 );

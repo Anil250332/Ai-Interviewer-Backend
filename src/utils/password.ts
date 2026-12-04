@@ -9,7 +9,10 @@ export async function hashPassword(plainPassword: string): Promise<string> {
   return hashConcurrencyLimit(() => argon2.hash(plainPassword, ARGON2_OPTIONS));
 }
 
-export async function verifyPassword(passwordHash: string, plainPassword: string): Promise<boolean> {
+export async function verifyPassword(
+  passwordHash: string,
+  plainPassword: string,
+): Promise<boolean> {
   if (!passwordHash || !plainPassword) {
     return false;
   }

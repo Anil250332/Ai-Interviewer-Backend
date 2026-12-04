@@ -160,11 +160,14 @@ export class UpstashRestRateLimitStore implements Store<AppEnv> {
       let pttl = Number(results[1]?.result ?? -1);
 
       if (pttl < 0) {
-        await fetch(`${this.restUrl.replace(/\/+$/, '')}/pexpire/${encodeURIComponent(namespacedKey)}/${this.windowMs}`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${this.restToken}` },
-          signal: AbortSignal.timeout(1500),
-        });
+        await fetch(
+          `${this.restUrl.replace(/\/+$/, '')}/pexpire/${encodeURIComponent(namespacedKey)}/${this.windowMs}`,
+          {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${this.restToken}` },
+            signal: AbortSignal.timeout(1500),
+          },
+        );
         pttl = this.windowMs;
       }
 
@@ -183,11 +186,14 @@ export class UpstashRestRateLimitStore implements Store<AppEnv> {
 
   async decrement(key: string): Promise<void> {
     try {
-      await fetch(`${this.restUrl.replace(/\/+$/, '')}/decr/${encodeURIComponent(this.fullKey(key))}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${this.restToken}` },
-        signal: AbortSignal.timeout(1500),
-      });
+      await fetch(
+        `${this.restUrl.replace(/\/+$/, '')}/decr/${encodeURIComponent(this.fullKey(key))}`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${this.restToken}` },
+          signal: AbortSignal.timeout(1500),
+        },
+      );
     } catch {
       this.fallback.decrement(key);
     }
@@ -195,11 +201,14 @@ export class UpstashRestRateLimitStore implements Store<AppEnv> {
 
   async resetKey(key: string): Promise<void> {
     try {
-      await fetch(`${this.restUrl.replace(/\/+$/, '')}/del/${encodeURIComponent(this.fullKey(key))}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${this.restToken}` },
-        signal: AbortSignal.timeout(1500),
-      });
+      await fetch(
+        `${this.restUrl.replace(/\/+$/, '')}/del/${encodeURIComponent(this.fullKey(key))}`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${this.restToken}` },
+          signal: AbortSignal.timeout(1500),
+        },
+      );
     } catch {
       this.fallback.resetKey(key);
     }
@@ -217,11 +226,9 @@ export function createRateLimitStore(prefix: string): Store<AppEnv> {
     env.UPSTASH_REDIS_REST_URL &&
     env.UPSTASH_REDIS_REST_TOKEN
   ) {
-    return new UpstashRestRateLimitStore(
-      env.UPSTASH_REDIS_REST_URL,
-      env.UPSTASH_REDIS_REST_TOKEN,
-      { prefix },
-    );
+    return new UpstashRestRateLimitStore(env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN, {
+      prefix,
+    });
   }
   return new BoundedMemoryRateLimitStore({ prefix });
 }

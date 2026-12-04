@@ -270,7 +270,9 @@ export function parseEnv(input: Record<string, string | undefined>): AppEnvConfi
   const docsDefault = data.NODE_ENV !== 'production';
   const apiDocsParsed = booleanStringSchema(docsDefault).safeParse(data.API_DOCS_ENABLED);
   if (!apiDocsParsed.success) {
-    throw new Error('Invalid environment configuration: API_DOCS_ENABLED: Must be "true" or "false"');
+    throw new Error(
+      'Invalid environment configuration: API_DOCS_ENABLED: Must be "true" or "false"',
+    );
   }
 
   const extraOrigins = data.CORS_ALLOWED_ORIGINS

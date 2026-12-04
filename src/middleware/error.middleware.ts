@@ -45,7 +45,10 @@ export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
 
   if (err instanceof AppError) {
     if (!err.isOperational) {
-      logger.error({ requestId, err: { name: err.name, message: err.message } }, 'Non-operational AppError');
+      logger.error(
+        { requestId, err: { name: err.name, message: err.message } },
+        'Non-operational AppError',
+      );
     }
     return c.json(
       buildErrorPayload({
@@ -74,11 +77,12 @@ export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
     const status = err.status;
     if (status === 400) {
       const isMalformedJson =
-        err.message.toLowerCase().includes('malformed json') ||
-        err.cause instanceof SyntaxError;
+        err.message.toLowerCase().includes('malformed json') || err.cause instanceof SyntaxError;
       return c.json(
         buildErrorPayload({
-          message: isMalformedJson ? 'Malformed JSON in request body' : err.message || 'Bad request',
+          message: isMalformedJson
+            ? 'Malformed JSON in request body'
+            : err.message || 'Bad request',
           code: isMalformedJson ? ERROR_CODES.MALFORMED_JSON : ERROR_CODES.BAD_REQUEST,
           requestId,
         }),
@@ -151,7 +155,10 @@ export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
   }
 
   if (isMongoConnectivityError(err)) {
-    logger.error({ requestId, err: { name: err.name, message: err.message } }, 'Database unavailable');
+    logger.error(
+      { requestId, err: { name: err.name, message: err.message } },
+      'Database unavailable',
+    );
     return c.json(
       buildErrorPayload({
         message: 'Database service temporarily unavailable',

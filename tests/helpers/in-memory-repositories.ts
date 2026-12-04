@@ -14,7 +14,11 @@ import type {
   UpdateUserProfileInput,
   UserEntity,
 } from '../../src/modules/user/user.types.js';
-import { buildCursorPageMeta, decodeCursor, normalizePageLimit } from '../../src/utils/pagination.js';
+import {
+  buildCursorPageMeta,
+  decodeCursor,
+  normalizePageLimit,
+} from '../../src/utils/pagination.js';
 
 export class InMemoryUserRepository extends UserRepository {
   private readonly users = new Map<string, UserEntity>();

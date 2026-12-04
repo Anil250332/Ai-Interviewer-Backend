@@ -122,9 +122,6 @@ export class UserRepository {
     if (!Types.ObjectId.isValid(userId)) {
       return;
     }
-    await UserModel.updateOne(
-      { _id: new Types.ObjectId(userId) },
-      { $set: { passwordHash } },
-    );
+    await UserModel.updateOne({ _id: new Types.ObjectId(userId) }, { $set: { passwordHash } });
   }
 }

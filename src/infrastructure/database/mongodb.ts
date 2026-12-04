@@ -40,7 +40,7 @@ export function applyMongooseGlobalSettings(): void {
 }
 
 export async function connectDatabase(maxAttempts = 3): Promise<typeof mongoose> {
-  if (mongoose.connection.readyState === 1) {
+  if (mongoose.connection.readyState === mongoose.ConnectionStates.connected) {
     return mongoose;
   }
   if (connectionPromise) {
@@ -94,14 +94,14 @@ export async function connectDatabase(maxAttempts = 3): Promise<typeof mongoose>
 }
 
 export async function disconnectDatabase(): Promise<void> {
-  if (mongoose.connection.readyState === 0) {
+  if (mongoose.connection.readyState === mongoose.ConnectionStates.disconnected) {
     return;
   }
   await mongoose.disconnect();
 }
 
 export function isDatabaseConnected(): boolean {
-  return mongoose.connection.readyState === 1;
+  return mongoose.connection.readyState === mongoose.ConnectionStates.connected;
 }
 
 export async function checkDatabaseReadiness(): Promise<boolean> {

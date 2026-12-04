@@ -15,7 +15,9 @@ function createLimiter(options: {
   prefix: string;
   limit: number;
   windowMs: number;
-  keyGenerator: (c: Parameters<Parameters<typeof rateLimiter<AppEnv>>[0]['keyGenerator']>[0]) => string | Promise<string>;
+  keyGenerator: (
+    c: Parameters<Parameters<typeof rateLimiter<AppEnv>>[0]['keyGenerator']>[0],
+  ) => string | Promise<string>;
   skipSuccessfulRequests?: boolean;
 }): MiddlewareHandler<AppEnv> {
   const store = createRateLimitStore(options.prefix);
@@ -93,7 +95,10 @@ export const loginAccountRateLimiter = createLimiter({
     try {
       const contentType = c.req.header('content-type') ?? '';
       if (contentType.includes('application/json')) {
-        const cloned = await c.req.raw.clone().json().catch(() => null);
+        const cloned: unknown = await c.req.raw
+          .clone()
+          .json()
+          .catch(() => null);
         if (
           typeof cloned === 'object' &&
           cloned !== null &&
@@ -128,5 +133,5 @@ export const refreshRateLimiter = createLimiter({
 });
 
 export async function resetAllRateLimitersForTesting(): Promise<void> {
-  await Promise.all(registeredStores.map((store) => store.resetAll?.()));
+  await Promise.all(registeredStores.map((store) => Promise.resolve(store.resetAll?.())));
 }

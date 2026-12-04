@@ -82,10 +82,7 @@ export class AppError extends Error {
     });
   }
 
-  static conflict(
-    message = 'Resource conflict',
-    code: ErrorCode = ERROR_CODES.CONFLICT,
-  ): AppError {
+  static conflict(message = 'Resource conflict', code: ErrorCode = ERROR_CODES.CONFLICT): AppError {
     return new AppError({
       statusCode: 409,
       code,

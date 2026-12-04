@@ -4,7 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { AppError } from '../../src/core/errors/app.error.js';
 import { ERROR_CODES } from '../../src/core/errors/error.codes.js';
-import { buildErrorPayload, sendPaginated, sendSuccess } from '../../src/core/responses/api.response.js';
+import {
+  buildErrorPayload,
+  sendPaginated,
+  sendSuccess,
+} from '../../src/core/responses/api.response.js';
 import type { AppEnv } from '../../src/core/types/context.types.js';
 import { errorHandler, notFoundHandler } from '../../src/middleware/error.middleware.js';
 import {
@@ -111,11 +115,15 @@ describe('Response helpers, pagination, and centralized error handling', () => {
 
     const zodRes = await app.request('/zod-error');
     expect(zodRes.status).toBe(400);
-    expect(await zodRes.json()).toMatchObject({
-      success: false,
-      code: ERROR_CODES.VALIDATION_ERROR,
-      errors: [{ field: 'email', message: expect.any(String) }],
-    });
+    const zodJson = (await zodRes.json()) as {
+      success: boolean;
+      code: string;
+      errors?: Array<{ field?: string; message: string }>;
+    };
+    expect(zodJson.success).toBe(false);
+    expect(zodJson.code).toBe(ERROR_CODES.VALIDATION_ERROR);
+    expect(zodJson.errors?.[0]?.field).toBe('email');
+    expect(zodJson.errors?.[0]?.message).toBeTypeOf('string');
 
     const castRes = await app.request('/cast-error');
     expect(castRes.status).toBe(400);

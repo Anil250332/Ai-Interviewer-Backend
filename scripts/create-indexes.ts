@@ -13,14 +13,17 @@ async function createIndexes(): Promise<void> {
   try {
     await Promise.all([UserModel.createIndexes(), SessionModel.createIndexes()]);
     const [userIndexes, sessionIndexes] = await Promise.all([
-      UserModel.listIndexes(),
-      SessionModel.listIndexes(),
+      UserModel.listIndexes() as Promise<Array<Record<string, unknown>>>,
+      SessionModel.listIndexes() as Promise<Array<Record<string, unknown>>>,
     ]);
+
+    const getIndexNames = (indexes: Array<Record<string, unknown>>) =>
+      indexes.map((idx) => (typeof idx.name === 'string' ? idx.name : 'unnamed'));
 
     logger.info(
       {
-        userIndexes: userIndexes.map((idx) => idx.name),
-        sessionIndexes: sessionIndexes.map((idx) => idx.name),
+        userIndexes: getIndexNames(userIndexes),
+        sessionIndexes: getIndexNames(sessionIndexes),
       },
       'MongoDB indexes created and verified without dropping existing indexes',
     );
