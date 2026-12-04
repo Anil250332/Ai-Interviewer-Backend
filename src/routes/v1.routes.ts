@@ -15,6 +15,8 @@ import { UserService } from '../modules/user/user.service.js';
 
 export interface V1RoutesOptions {
   validateActiveFamily?: SessionFamilyValidator;
+  userRepository?: UserRepository;
+  sessionRepository?: SessionRepository;
 }
 
 const V1InfoDataSchema = z
@@ -48,8 +50,8 @@ const v1InfoRoute = createRoute({
 export function createV1Routes(options?: V1RoutesOptions) {
   const router = createOpenAPIRouter();
 
-  const userRepository = new UserRepository();
-  const sessionRepository = new SessionRepository();
+  const userRepository = options?.userRepository ?? new UserRepository();
+  const sessionRepository = options?.sessionRepository ?? new SessionRepository();
   const authRepository = new AuthRepository(userRepository, sessionRepository);
 
   const userService = new UserService(userRepository);

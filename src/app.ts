@@ -158,9 +158,13 @@ export function createApp(options?: CreateAppOptions) {
   // 6. Versioned REST API routes
   app.route(
     API_PREFIX,
-    createApiRoutes(
-      options?.validateActiveFamily ? { validateActiveFamily: options.validateActiveFamily } : undefined,
-    ),
+    createApiRoutes({
+      ...(options?.validateActiveFamily
+        ? { validateActiveFamily: options.validateActiveFamily }
+        : {}),
+      ...(options?.userRepository ? { userRepository: options.userRepository } : {}),
+      ...(options?.sessionRepository ? { sessionRepository: options.sessionRepository } : {}),
+    }),
   );
 
   // 7. OpenAPI spec and Scalar API reference (gated by API_DOCS_ENABLED)
