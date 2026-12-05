@@ -184,6 +184,20 @@ export class AuthService {
     if (!claimedSession) {
       const existing = await this.authRepository.findSessionByIdAndUser(claims.sid, claims.sub);
       if (existing && existing.revokedAt !== null && existing.replacedBy !== null) {
+        const replacementSession = await this.authRepository.findSessionByIdAndUser(
+          existing.replacedBy,
+          claims.sub,
+        );
+
+        // If the replacement session does not exist yet, an in-flight concurrent refresh won the lock.
+        // Reject this duplicate request without falsely revoking the in-flight rotation.
+        if (!replacementSession) {
+          throw AppError.unauthorized(
+            'Concurrent refresh already in progress',
+            ERROR_CODES.INVALID_TOKEN,
+          );
+        }
+
         await this.authRepository.markReuseAndRevokeFamily(claims.fid, claims.sid);
         revokedTokenFamilyCache.markRevoked(claims.fid);
         getLogger().error(

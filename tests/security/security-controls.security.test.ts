@@ -244,7 +244,7 @@ describe('Security controls verification suite', () => {
       method: 'OPTIONS',
       headers: { Origin: 'https://evil-attacker.example' },
     });
-    expect(preflightRes.headers.get('access-control-allow-origin')).toBe('');
+    expect(preflightRes.headers.get('access-control-allow-origin')).toBeNull();
 
     // Missing Origin on cookie-authenticated refresh rejected
     const missingOriginRefresh = await app.request('/api/v1/auth/refresh', {

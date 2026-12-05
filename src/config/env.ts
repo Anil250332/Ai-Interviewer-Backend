@@ -127,7 +127,11 @@ const rawEnvSchema = z
     UPSTASH_REDIS_REST_TOKEN: z.string().trim().optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.JWT_ACCESS_SECRET === data.JWT_REFRESH_SECRET) {
+    if (
+      data.JWT_ACCESS_SECRET &&
+      data.JWT_REFRESH_SECRET &&
+      data.JWT_ACCESS_SECRET === data.JWT_REFRESH_SECRET
+    ) {
       ctx.addIssue({
         code: 'custom',
         path: ['JWT_REFRESH_SECRET'],
@@ -135,31 +139,36 @@ const rawEnvSchema = z
       });
     }
 
-    const accessMs = parseDurationToMs(data.JWT_ACCESS_EXPIRES_IN);
-    const refreshMs = parseDurationToMs(data.JWT_REFRESH_EXPIRES_IN);
+    if (
+      DURATION_REGEX.test(data.JWT_ACCESS_EXPIRES_IN) &&
+      DURATION_REGEX.test(data.JWT_REFRESH_EXPIRES_IN)
+    ) {
+      const accessMs = parseDurationToMs(data.JWT_ACCESS_EXPIRES_IN);
+      const refreshMs = parseDurationToMs(data.JWT_REFRESH_EXPIRES_IN);
 
-    if (accessMs > 24 * 60 * 60 * 1000) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['JWT_ACCESS_EXPIRES_IN'],
-        message: 'JWT_ACCESS_EXPIRES_IN should not exceed 24h for short-lived access tokens',
-      });
-    }
+      if (accessMs > 24 * 60 * 60 * 1000) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['JWT_ACCESS_EXPIRES_IN'],
+          message: 'JWT_ACCESS_EXPIRES_IN should not exceed 24h for short-lived access tokens',
+        });
+      }
 
-    if (refreshMs <= accessMs) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['JWT_REFRESH_EXPIRES_IN'],
-        message: 'JWT_REFRESH_EXPIRES_IN must be greater than JWT_ACCESS_EXPIRES_IN',
-      });
-    }
+      if (refreshMs <= accessMs) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['JWT_REFRESH_EXPIRES_IN'],
+          message: 'JWT_REFRESH_EXPIRES_IN must be greater than JWT_ACCESS_EXPIRES_IN',
+        });
+      }
 
-    if (refreshMs > 90 * 24 * 60 * 60 * 1000) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['JWT_REFRESH_EXPIRES_IN'],
-        message: 'JWT_REFRESH_EXPIRES_IN must not exceed 90d',
-      });
+      if (refreshMs > 90 * 24 * 60 * 60 * 1000) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['JWT_REFRESH_EXPIRES_IN'],
+          message: 'JWT_REFRESH_EXPIRES_IN must not exceed 90d',
+        });
+      }
     }
 
     if (data.NODE_ENV === 'production') {
